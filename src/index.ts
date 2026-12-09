@@ -4,7 +4,9 @@ import { ragDebug } from "./utils/ragDebug.ts"
 
 const vectorRepository = new VectorRepository();
 
-const question = "Quantos dias de ferias eu posso tirar?"
+const question = process.argv[2] ?? "Quantos dias de ferias eu posso tirar?"
+
+console.log(`PERGUNTA: ${question}`);
 
 await ragDebug(question, vectorRepository);
 

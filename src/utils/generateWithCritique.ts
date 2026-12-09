@@ -1,6 +1,6 @@
 import { ContextWindow } from "../contextWindow.ts"
 import { withRetry } from "./withRetry.ts"
-import { openai } from "../clients/openai.ts"
+import { openai, CHAT_MODEL } from "../clients/openai.ts"
 
 export async function generateWithCritique<T>(
   system: string,
@@ -9,7 +9,7 @@ export async function generateWithCritique<T>(
   // step 1: generate initial response
   const draft = await withRetry(async () => {
     const response = await openai.chat.completions.create({
-      model: "chatgpt-4o-mini",
+      model: CHAT_MODEL,
       messages: [
         { role: "system", content: system },
         ...contextWindow.getMessages(),
@@ -21,7 +21,7 @@ export async function generateWithCritique<T>(
   // step 2: generate critique
   const critique = await withRetry(async () => {
     const response = await openai.chat.completions.create({
-      model: "chatgpt-4o-mini",
+      model: CHAT_MODEL,
       messages: [
         { role: "system", content: `identifique em 1 frase pontos de melhorias e criticas na resposta. se estiver boa diga "approved", se nao diga o que pode/pode ser melhorado baseado na sua analise e criticas.` },
         { role: "user", content: draft }
@@ -37,7 +37,7 @@ export async function generateWithCritique<T>(
 
   return await withRetry(async () => {
     const response = await openai.chat.completions.create({
-      model: "chatgpt-4o-mini",
+      model: CHAT_MODEL,
       messages: [
         { role: "system", content: `rescreva a resposta anterior considerando as criticas e/ou melhorias recebidas.` },
         { role: "user", content: `Resposta anterior: ${draft}\n\nCriticas/Melhorias: ${critique}` }

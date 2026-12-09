@@ -2,7 +2,13 @@
   "name": "m3",
   "version": "1.0.0",
   "scripts": {
-    "env:setup": "cp .env.example .env.local"
+    "env:setup": "cp .env.example .env.local",
+    "ingest": "node --disable-warning=ExperimentalWarning --env-file=.env.local src/ingest.ts",
+    "rag": "node --disable-warning=ExperimentalWarning --env-file=.env.local src/index.ts",
+    "chat": "node --disable-warning=ExperimentalWarning --env-file=.env.local src/chatbot.ts",
+    "eval": "node --disable-warning=ExperimentalWarning --env-file=.env.local src/eval/runEval.ts",
+    "dataset": "node --disable-warning=ExperimentalWarning src/fineTuningData.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.ts"
   },
   "type": "module",
   "dependencies": {
@@ -11,5 +17,8 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.6"
+  },
+  "engines": {
+    "node": ">=23.6"
   }
 }

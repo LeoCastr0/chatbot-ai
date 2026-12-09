@@ -1,4 +1,4 @@
-import { openai } from "../clients/openai.ts"
+import { openai, CHAT_MODEL } from "../clients/openai.ts"
 import type { Message } from "../types.ts"
 
 export async function summarizeHistory(messages: Message[]): Promise<string> {
@@ -10,7 +10,7 @@ export async function summarizeHistory(messages: Message[]): Promise<string> {
   `;
 
   const summary = await openai.chat.completions.create({
-    model: "chatgpt-4o-mini",
+    model: CHAT_MODEL,
     messages: [
       { role: "system", content: systemPrompt },
       ...messages,

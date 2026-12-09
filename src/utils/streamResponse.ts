@@ -1,11 +1,11 @@
-import { openai } from "../clients/openai.ts"
+import { openai, CHAT_MODEL } from "../clients/openai.ts"
 import type { Message } from "../types.ts"
 
 export async function streamResponse(history: Message[], system = "Voce e um assistente util e prestativo") {
   let fullResponse = ""
 
   const stream = await openai.chat.completions.create({
-    model: "chatgpt-4o-mini",
+    model: CHAT_MODEL,
     messages: [
       { role: "system", content: system },
       ...history,

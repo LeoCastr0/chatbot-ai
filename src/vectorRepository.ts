@@ -3,6 +3,15 @@ import { cosineSimilarity } from "./utils/cosineSimilarity.ts"
 import { hybridScore } from "./utils/hybridScore.ts"
 import { keywordScore } from "./utils/keywordScore.ts"
 
+export type SearchResult = {
+  source: string
+  chunk: string
+  score: number
+}
+
+// Score hibrido minimo para um chunk ser considerado relevante. Calibre com `npm run eval`.
+export const DEFAULT_MIN_SCORE = Number(process.env.RAG_MIN_SCORE ?? 0.4);
+
 export class VectorRepository {
   private db: DatabaseSync
 
@@ -28,16 +37,31 @@ export class VectorRepository {
     ).run(source, chunk, JSON.stringify(embeddings));
   }
 
-  search(input: string, inputEmbeddings: number[], topK = 5, minScore = 0.7) {
+  deleteBySource(source: string) {
+    this.db.prepare(`DELETE FROM documents WHERE source = ?`).run(source);
+  }
+
+  count(): number {
+    const row = this.db.prepare(`SELECT COUNT(*) AS total FROM documents`).get() as { total: number };
+    return row.total;
+  }
+
+  // Pontua todos os chunks (sem filtro), do mais relevante para o menos relevante.
+  rank(input: string, inputEmbeddings: number[]): SearchResult[] {
     const documents = this.db.prepare(
       `
-      SELECT chunk, embreddings from DOCUMENTS
+      SELECT source, chunk, embeddings FROM documents
       `
-    ).all() as { chunk: string, embeddings: string }[];
+    ).all() as { source: string, chunk: string, embeddings: string }[];
 
     return documents.map((document) => ({
+      source: document.source,
       chunk: document.chunk,
       score: hybridScore(cosineSimilarity(inputEmbeddings, JSON.parse(document.embeddings)), keywordScore(input, document.chunk))
-    })).filter((d) => d.score >= minScore).sort((d1, d2) => d2.score - d1.score).slice(0, topK)
+    })).sort((d1, d2) => d2.score - d1.score)
+  }
+
+  search(input: string, inputEmbeddings: number[], topK = 5, minScore = DEFAULT_MIN_SCORE): SearchResult[] {
+    return this.rank(input, inputEmbeddings).filter((d) => d.score >= minScore).slice(0, topK)
   }
 }

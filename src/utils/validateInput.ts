@@ -1,4 +1,5 @@
 import type { ValidationResult } from "../types.ts"
+import { normalize } from "./normalize.ts"
 
 export function validateInput(input: string, blocked: string[], maxLength = 1000): ValidationResult {
 
@@ -8,12 +9,13 @@ export function validateInput(input: string, blocked: string[], maxLength = 1000
     errors.push("Input cannot be empty.");
   }
 
-  if (blocked.some(blockedWord => input.includes(blockedWord))) {
-    errors.push("Input contains blocked workds.");
+  const normalizedInput = normalize(input ?? "");
+  if (blocked.some(blockedWord => normalizedInput.includes(normalize(blockedWord)))) {
+    errors.push("Input contains blocked words.");
   }
 
   if (input.length > maxLength) {
-    errors.push(`Input exceeds maximum lenght of ${maxLength} characters.`);
+    errors.push(`Input exceeds maximum length of ${maxLength} characters.`);
   }
 
   return {

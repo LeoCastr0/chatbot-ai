@@ -69,7 +69,7 @@ const db = new duckdb.Database(":memory:");
 const con = db.connect();
 
 const values = reviews.map(({ review, sentiment }) => {
-  return `('${review.replace("'", "''")}', '${sentiment}')`
+  return `('${review.replaceAll("'", "''")}', '${sentiment}')`
 })
 
 console.log("Values", values);
